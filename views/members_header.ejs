@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> | メンバー管理</title>
+  <link rel="stylesheet" href="/assets/members/style.css">
+  <link rel="icon" href="/assets/members/mark.svg">
+</head>
+<body class="<%= key || 'home' %>">
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="/" aria-label="メンバー管理 トップページ">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3.5a4 4 0 0 1 0 7M18 14a5 5 0 0 1 4 5v2"/>
+        </svg>
+        メンバー管理
+      </a>
+      <% if (key) { %>
+        <nav aria-label="所属別メンバー一覧">
+          <% for (const [slug, item] of Object.entries(systems)) { %>
+            <a class="<%= slug %>" href="/<%= slug %>" <%- key === slug ? 'aria-current="true"' : '' %>>
+              <span class="dot"></span><%= item.title %>
+            </a>
+          <% } %>
+        </nav>
+      <% } %>
+    </div>
+  </header>

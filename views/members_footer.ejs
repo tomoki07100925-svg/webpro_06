@@ -1,0 +1,14 @@
+  <footer class="wrap">
+    非公式のメンバー管理ツール
+    <% if (key) {
+      const sources = {
+        milipro: 'https://milpr.com/talents',
+        hololive: 'https://hololive.hololivepro.com/talents/',
+        nijisanji: 'https://www.nijisanji.jp/talents'
+      };
+    %>
+      <span>画像出典　<a href="<%= sources[key] %>"><%= system.title %>公式サイト</a></span>
+    <% } %>
+  </footer>
+</body>
+</html>

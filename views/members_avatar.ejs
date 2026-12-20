@@ -1,0 +1,29 @@
+<%
+  // 公式一覧の顔写真は、所属・ID・名前がすべて一致する場合だけ表示する。
+  const holo = 'https://hololive.hololivepro.com/wp-content/uploads/2020/';
+  const niji = 'https://images.microcms-assets.io/assets/5694fd90407444338a64d654e407cc0e/';
+  const portraits = {
+    hololive: {
+      1: ['ときのそら', holo + '06/Tokino-Sora_list_thumb.png'],
+      2: ['さくらみこ', holo + '06/Sakura-Miko_talent_list_thumb.png'],
+      3: ['星街すいせい', holo + '06/Hoshimachi-Suisei_list_thumb.png'],
+      4: ['兎田ぺこら', holo + '06/Usada-Pekora_list_thumb.png'],
+      5: ['がうる・ぐら', holo + '07/Gawr-Gura_list_thumb.png']
+    },
+    nijisanji: {
+      1: ['月ノ美兎', niji + 'bd287ec9cfb8453da4a32161e4e76ce1/liver-face_Mito_Tsukino.png.webp'],
+      2: ['樋口楓', niji + 'a10e6c0587a74e4781e3329c4ae732d6/liver-face_Kaede_Higuchi.png.webp'],
+      3: ['葛葉', niji + '72c4d4d190f14fb2b865a24596118ba2/liver-face_Kuzuha.png'],
+      4: ['叶', niji + 'ba94d70307e344b083ca0b50fb733659/liver-face_Kanae.png'],
+      5: ['壱百満天原サロメ', niji + '58a505029c69440699d4e44416bba57d/liver-face_Salome_Hyakumantenbara.png.webp']
+    }
+  };
+  const portrait = portraits[key]?.[member.id];
+  const photo = portraitFor(key, member) || (portrait?.[0] === member.name && portrait[1]);
+%>
+<span class="avatar" aria-hidden="true">
+  <%= Array.from(member.name)[0] %>
+  <% if (photo) { %>
+    <img class="portrait-<%= member.id %>" src="<%= photo %>" alt="" referrerpolicy="no-referrer" onerror="this.remove()">
+  <% } %>
+</span>

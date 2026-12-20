@@ -1,0 +1,291 @@
+% !TeX program = lualatex
+\documentclass[a4paper,11pt]{ltjsarticle}
+\usepackage{lmodern}
+\usepackage[margin=21mm,top=22mm,bottom=22mm,headheight=15pt]{geometry}
+\usepackage{graphicx,booktabs,tabularx,array,fancyhdr,tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={メンバー管理システム仕様書},bookmarksnumbered=true}
+\urlstyle{tt}
+\definecolor{navy}{HTML}{21455B}
+\definecolor{rulegray}{HTML}{ACBBC3}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small メンバー管理システム仕様書}
+\fancyhead[R]{\small\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.35em}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.23}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\parthead}[2]{\section*{第#1部　#2}\markboth{#2}{}\pdfbookmark[0]{第#1部　#2}{part#1}}
+\newcommand{\heading}[1]{\subsection*{#1}}
+\newcommand{\subhead}[1]{\par\smallskip{\bfseries\color{navy}#1}\par\nobreak}
+\newcommand{\systemhead}[3]{\clearpage\heading{#1　#2メンバー管理システム}\label{#3}\pdfbookmark[1]{#2メンバー管理システム}{#3sys}}
+% 図では同じ画面を行ごとに再掲し，右向きの矢印に実際の操作を記す．
+\newcommand{\flow}[1]{%
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.79cm,>=Stealth,
+ box/.style={draw=rulegray,fill=navy!4,rounded corners=2pt,minimum width=2.65cm,minimum height=.48cm,font=\small},
+ lab/.style={midway,above,font=\footnotesize,inner sep=1pt}]
+\foreach \row/\a/\b/\c/\u/\v in
+ {0/トップ/一覧/詳細/#1を選択/行を選択,
+  1/一覧/登録フォーム/一覧/新規登録/登録 または 戻る,
+  2/詳細/編集フォーム/詳細/編集/更新 または 戻る,
+  3/詳細/削除の確認/一覧/削除/削除}{
+ \node[box] (a\row) at (0,-\row) {\a};
+ \node[box] (b\row) at (5,-\row) {\b};
+ \node[box] (c\row) at (10,-\row) {\c};
+ \draw[->] (a\row) -- node[lab]{\u} (b\row);
+ \draw[->] (b\row) -- node[lab]{\v} (c\row);
+}
+\end{tikzpicture}
+\end{center}
+{\small 一覧で「検索」を押すと一覧を再表示する．上部の「メンバー管理」はトップへ，詳細の「一覧に戻る」は一覧へ，削除確認の「キャンセル」は詳細へ移動する．}\par}
+\begin{document}
+
+{\Huge\bfseries メンバー管理システム仕様書}\par
+{\large ミリプロ・ホロライブ・にじさんじ}\par
+\smallskip
+\begin{tabularx}{\linewidth}{@{}YYY@{}}
+\toprule
+\hyperref[users]{第1部　利用者向け}\quad\pageref{users}頁 &
+\hyperref[admin]{第2部　管理者向け}\quad\pageref{admin}頁 &
+\hyperref[dev]{第3部　開発者向け}\quad\pageref{dev}頁\\
+\bottomrule
+\end{tabularx}
+
+\parthead{1}{利用者向け仕様書}\label{users}
+\heading{ミリプロのメンバーを探す}
+トップで所属を選ぶ．テーマカラーはミリプロが紫，ホロライブが水色，にじさんじがピンクである．各画面の上部から別の所属の一覧にも移動できる．
+
+\subhead{一覧を開く}
+サーバーを起動したコンピューターのブラウザーで \url{http://localhost:8081/} を開き，「ミリプロ」を選ぶ．写真，名前，所属を登録順に表示する．写真がないときは名前の頭文字を表示する．
+
+\subhead{名前で絞り込む}
+「名前で検索」に名前の一部を入力し「検索」を押す．「のの」で「音ノ乃のの」が見つかる．該当者がいないときは0名と表示する．「検索を解除」で全員を表示する．
+
+\subhead{詳細を見る}
+写真，名前，所属，余白のどこを押しても，その行のメンバーの詳細が開く．写真と名前の下に所属，デビュー日，YouTubeチャンネルURL，担当カラーを表示する．URLから配信先を開ける．空欄は「未設定」と表示する．「一覧に戻る」で全員の一覧に戻る．
+
+\begin{figure}[h!]
+\centering
+\setlength{\fboxsep}{0pt}
+\begin{minipage}[t]{.48\linewidth}\vspace{0pt}\centering\fcolorbox{rulegray}{white}{\includegraphics[width=.98\linewidth]{spec-figures/milipro-list.png}}\end{minipage}\hfill
+\begin{minipage}[t]{.48\linewidth}\vspace{0pt}\centering\fcolorbox{rulegray}{white}{\includegraphics[width=.98\linewidth]{spec-figures/milipro-detail.png}}\end{minipage}
+\caption{初期状態のミリプロメンバー一覧（左）と「甘狼このみ」の詳細（右）}
+\end{figure}
+
+\clearpage
+\heading{ミリプロのメンバーを追加・編集・削除する}
+\subhead{追加}
+一覧の「新規登録」を選び，登録画面で次の項目を入力する．「登録」を押すと一覧に戻る．末尾に新しいメンバーが表示される．登録を取りやめるときは「戻る」を選ぶ．
+
+\begin{tabularx}{\linewidth}{@{}llY@{}}
+\toprule
+画面の項目 & 入力 & 記入方法 \\ \midrule
+名前 & 必須 & 一覧と詳細に表示する名前を入力する．\\
+所属ユニット・期 & 必須 & 例として「ミリプロ1期生」のように入力する．\\
+活動開始日・デビュー日 & 任意 & 日付欄で実在する年月日を指定する．\\
+YouTubeチャンネルURL & 任意 & \code{https://} または \code{http://} で始まるチャンネルのURLを入力する．\\
+担当カラー & 任意 & 色名などを文字で入力する．\\
+\bottomrule
+\end{tabularx}
+
+\subhead{編集}
+一覧で対象の行を選び，詳細の「編集」を押す．登録済みの値が入ったフォームで必要な項目を書き換え，「更新」を押す．同じIDの詳細画面に戻るので，変更結果を確認する．保存を取りやめるときは「戻る」を選ぶ．
+
+\subhead{削除}
+詳細の「削除」を押すと確認画面が開く．表示された名前を確かめ，削除を確定する場合はもう一度「削除」を押す．一覧に戻り，対象の行が消える．確認画面で「キャンセル」を選ぶと，登録内容を保ったまま元の詳細に戻る．
+
+\subhead{エラーが出たとき}
+\begin{tabularx}{\linewidth}{@{}p{.31\linewidth}Y@{}}
+\toprule
+状況 & 対応 \\ \midrule
+必須項目の入力を求められた & 名前と所属ユニット・期を確認する．空白だけを入力した項目には文字を入れる．\\
+日付やURLが受け付けられない & 日付の年月日とURLの先頭を確認する．値が分からない任意項目は空欄で送信できる．\\
+フォームが再表示された & 表示されたエラーに従って該当欄を直し，「登録」または「更新」を再度押す．\\
+メンバーが見つからない & 一覧を開き直し，対象の名前が残っているか確認する．システムが見つからないと表示された場合はトップページから選び直す．\\
+\bottomrule
+\end{tabularx}
+
+\clearpage
+\parthead{2}{管理者向け仕様書}\label{admin}
+\heading{3システムの導入と運用}
+1つのNode.jsプロセスで3システムの画面とAPIを提供する．起動ファイルは \code{members.js}，待受ポートはTCP 8081である．
+
+\subhead{動作環境}
+確認環境はmacOS，Node.js v24.18.0，npm 11.16.0，Express 4.22.3，EJS 3.1.10である．利用にはWebブラウザーを使う．データベースの準備は不要である．
+
+\subhead{ソースコードの取得とインストール}
+GitHubのリポジトリは \url{https://github.com/tomoki07100925-svg/webpro_06} である．GitとNode.js，npmが使える端末で次を実行する．すでに取得済みの場合はプロジェクトのディレクトリで \code{npm ci} から実行する．
+\begin{verbatim}
+git clone https://github.com/tomoki07100925-svg/webpro_06.git
+cd webpro_06
+npm ci
+\end{verbatim}
+\code{npm ci} は \code{package-lock.json} に記録された依存関係をインストールする．
+
+\subhead{サーバーの起動と終了}
+プロジェクトのディレクトリで \code{node members.js} を実行する．起動後に \url{http://localhost:8081/} を開き，3つの一覧へのリンクを確認する．終了するときは起動した端末で \code{Ctrl+C} を押す．\code{npm start} の起動対象は別の授業用アプリ \code{app5.js} である．ポート使用中のエラーが出た場合は，既存のサーバーが動作中かを確認する．
+
+\subhead{データ管理}
+各システムは独立したメンバー配列をプロセスのメモリーに持つ．同じシステムの画面とAPIは同じ配列を読み書きするため，一方で加えた変更を他方から確認できる．終了すると実行中の変更は失われ，次の起動時には各システムとも初期の5件に戻る．変更内容を手元に記録するには，終了前に対象のAPI一覧（例：\path{/api/milipro}）のJSONを保存する．
+
+\subhead{写真の取り扱い}
+本システムは非公式である．ミリプロの初期5名には，\href{https://milpr.com/guideline}{公式ガイドライン}を参照し，\href{https://milpr.com/talents}{公式の所属タレント一覧}で氏名を確認した画像を使う．ホロライブとにじさんじは本用途での画像利用を確認できないため頭文字で表示する．画像を追加する場合は利用条件と本人の両方を確認する．
+
+\subhead{運用上の注意}
+起動中は同じサーバーを利用する人がデータを共有する．認証や利用者別の更新権限は実装されておらず，画面やAPIに接続できる人は登録・変更・削除ができる．授業で扱う端末やネットワークの範囲で運用する．APIの削除はリクエスト時に実行されるため，対象システムとIDを確かめてから送信する．
+
+\clearpage
+\parthead{3}{開発者向け仕様書}\label{dev}
+\heading{共通のリソース名とHTTPメソッド}\label{routes}
+ミリプロ（\pageref{mili}頁），ホロライブ（\pageref{holo}頁），にじさんじ（\pageref{niji}頁）の各仕様で，同じ画面遷移とルート定義を使う．表中の \code{:system} はそれぞれ \code{milipro}，\code{hololive}，\code{nijisanji} に置き換え，\code{:id} はそのシステム内のメンバーIDに置き換える．
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.18}
+\subhead{ブラウザーからの操作}
+画面表示にGET，フォームの送信にPOSTを使う．「遷移」は成功時にHTTP 302で転送することを表す．
+
+\begin{tabularx}{\linewidth}{@{}llY@{}}
+\toprule メソッド & URL & 処理と成功時の表示先 \\ \midrule
+GET & \path{/} & トップで3システムを選択できる．\\
+GET & \path{/:system} & 一覧．任意のクエリ \code{q} で名前を検索する．\\
+GET & \path{/:system/new} & 空の登録フォームを表示する．\\
+POST & \path{/:system} & 検証して追加し，一覧へ遷移する．\\
+GET & \path{/:system/:id} & 指定したメンバーの詳細を表示する．\\
+GET & \path{/:system/:id/edit} & 現在の値を入れた編集フォームを表示する．\\
+POST & \path{/:system/:id} & 検証して更新し，同じIDの詳細へ遷移する．\\
+GET & \path{/:system/:id/delete} & 対象の名前と削除の確認画面を表示する．\\
+POST & \path{/:system/:id/delete} & 対象を削除し，一覧へ遷移する．\\
+\bottomrule
+\end{tabularx}
+
+\subhead{一覧と詳細の表示}
+\code{public/members/} のCSS・SVG・写真を \path{/assets/members/} 以下に配信する．一覧の各行は詳細へのリンクで，TabキーとEnterキーでも操作できる．通常は写真を72pxで表示し，名前にIDを添える．幅680px以下では写真を64pxにし，名前の下に所属を置く．詳細では写真を96px（狭い画面では76px）で表示する．
+
+\subhead{REST API}
+APIはリソースの集合とその1件をURLで区別する．追加・変更の本文にはデータ構造に示すキーを使う．ExpressはJSONとURLエンコード形式の本文を読み取る．
+
+\begin{tabularx}{\linewidth}{@{}llY@{}}
+\toprule メソッド & URL & 成功時のステータスと応答 \\ \midrule
+GET & \path{/api/:system} & 200．全件の配列をJSONで返す．画面の名前検索は適用しない．\\
+GET & \path{/api/:system/:id} & 200．該当する1件をJSONで返す．\\
+POST & \path{/api/:system} & 201．追加した1件をJSONで返し，\code{Location} ヘッダーにそのAPI詳細URLを設定する．\\
+PUT & \path{/api/:system/:id} & 200．指定IDの項目を更新し，更新後の1件をJSONで返す．必須項目はすべて送る．\\
+DELETE & \path{/api/:system/:id} & 204．対象を削除する．応答本文は空である．\\
+\bottomrule
+\end{tabularx}
+
+\endgroup
+\clearpage
+\heading{共通の処理とエラー応答}\label{logic}
+\subhead{ルーティングと画面の生成}
+\code{members.js} の先頭で \code{"use strict"} で厳格モードを有効にする．ExpressがURLとメソッドを対応付け，\code{systems} のキーから設定とデータを選ぶ．EJSはその設定をHTMLに埋め込み，3システムで同じ操作手順を提供する．\code{views/} の \code{members_home.ejs} がトップ，\code{members_list.ejs} が一覧，\code{members_detail.ejs} が詳細，\code{members_delete.ejs} が削除確認を生成する．\code{members_form.ejs} は登録と変更で共用し，\code{editing} で送信先とボタンを切り替える．
+
+\subhead{検索・追加・変更・削除}
+一覧は文字列の \code{q} の前後の空白を除き，\code{member.name.includes(query)} で部分一致を判定する．英字の大文字と小文字を区別し，配列順を保つ．検索語が空または文字列以外なら全件を表示する．詳細・変更・削除は \code{findMember} で対象を特定する．検証成功後，追加は \code{addMember} が末尾に登録し，変更は \code{updateMember} がIDを保って5つの入力項目を置き換える．削除は \code{deleteMember} が該当要素を配列から取り除く．
+
+\subhead{入力の検証と応答}
+\code{validate} は各入力の前後の空白を取り，文字列以外を空欄と扱う．次の順で調べ，最初に見つけたエラーを返す．
+\begin{enumerate}
+\item 名前，所属，および各システムで必須の追加項目が空でないこと．
+\item 日付が空欄か，\code{YYYY-MM-DD} に一致する実在日であること．UTCの日付に変換し，得られた年月日と入力値が一致するかを検査する．
+\item URLが空欄か，\code{new URL} で解釈でき，スキームが \code{http} または \code{https} であること．ホスト名をYouTubeに限定する検査は行わない．
+\end{enumerate}
+任意項目の空欄は \code{null} として保存する．更新で省略した任意項目も \code{null} になる．フォームではHTMLの必須指定と日付・URLの入力型も使う．サーバーでの検証失敗時にはデータを変更せず，画面はHTTP 400で入力値とエラーを含む同じフォームを，APIは400で \code{error} キーを持つJSONを返す．
+
+\subhead{IDの割当てと404}
+起動時に各配列の最大IDに1を足して \code{nextId} を設定する．追加成功時だけその値を割り当てて1増やす．削除による再採番はない．検索対象のIDは，先頭ゼロのない正の10進整数で，数値化してJavaScriptの安全な整数となるものに限る．不正なIDと未登録IDはともに404でメンバー不在を通知する．未知のシステムも404でシステム不在を通知する．いずれも画面はメッセージ本文，APIは \code{error} キーを持つJSONを返す．
+
+\subhead{実装で使う技術と採用理由}
+グループ名を受け取る箇所は \code{Object.hasOwn} で設定オブジェクト自身のキーかを調べ，3つの登録済みシステムだけを選択できるようにする．入力検証を画面とAPIの両方から呼ぶことで，どちらの経路でも同じ値を受け付ける．URLにはJavaScript標準のパーサーを使い，スキームを取り出して判定する．
+
+\systemhead{1}{ミリプロ}{mili}
+ミリプロのメンバーを所属ユニット・期と担当カラーで管理する．一覧は \path{/milipro}，APIの集合は \path{/api/milipro} である．例えば \code{GET /milipro?q=のの} は名前の検索結果を，\code{GET /api/milipro/2} は「音ノ乃のの」の初期レコードを返す．
+
+\subhead{データ構造と初期データ}
+\code{systems.milipro.initial} の各オブジェクトをコピーして \code{members} 配列を作る．\code{id} は数値，必須の \code{name} と \code{generation} は文字列，任意の \code{debut_date}，\code{channel_url}，\code{color} は文字列または \code{null} である．担当カラーの初期値は全員 \code{null}．次表のチャンネル欄には \code{https://www.youtube.com/} に続く部分を示す．
+
+{\small
+\begin{tabularx}{\linewidth}{@{}rl l l Y@{}}
+\toprule ID & 名前 & 所属ユニット・期 & デビュー日 & チャンネル \\ \midrule
+1 & 甘狼このみ & ミリプロ0期生 & 2022-12-23 & \code{@AmakamiKonomi}\\
+2 & 音ノ乃のの & ミリプロ1期生 & 2023-06-03 & \code{@nonononono}\\
+3 & あくび・でもんすぺーど & ミリプロ2期生 & 2024-01-09 & \code{@Akubi.demonspade}\\
+4 & 小廻こま & ミリプロ3期生 & 2025-03-22 & @小廻こま\\
+5 & ゆらぎゆら & ミリプロNOVA & 2024-06-09 & \code{@_YuraYuragi}\\
+\bottomrule
+\end{tabularx}}
+
+\subhead{写真とレコードの対応}
+一覧と詳細では \code{members_avatar.ejs} が \code{portraitFor} を呼ぶ．所属システムがミリプロで，IDと名前が \code{portraits} の組に一致した場合だけ，\path{/assets/members/milipro/} 以下のIDに対応するWebP画像を表示する．改名，同名での新規登録，画像の読み込み失敗時は頭文字を使う．画像情報はAPIの応答に含めない．
+
+\subhead{画面構成とページ遷移図}
+\flow{ミリプロ}
+
+\subhead{登録・変更・削除とID}
+登録では名前と所属ユニット・期を必須とし，担当カラーは自由記述とする．変更でも同じ条件と日付・URLの検証を適用する．初期IDはレコードにある1〜5を使い，最初の追加に6を割り当てる．例えばID 1の変更は画面では \code{POST /milipro/1}，APIでは \code{PUT /api/milipro/1} で処理する．削除後に同じIDを指定すると404になる．各操作のURLと応答は\pageref{routes}頁，検証エラーの処理は\pageref{logic}頁に示す．
+
+\systemhead{2}{ホロライブ}{holo}
+ホロライブのメンバーを所属期・グループと主な配信内容で管理する．一覧は \path{/hololive}，APIの集合は \path{/api/hololive} である．一覧で名前を検索し，詳細でその人の期と配信内容を確認できる．
+
+\subhead{データ構造と初期データ}
+\code{systems.hololive.initial} の各行は名前，所属，日付，配信内容，URLの順の配列である．起動時に数値の \code{id} を付けてオブジェクトに変換する．\code{name}，\code{generation}，\code{main_content} は必須の文字列，\code{debut_date} と \code{channel_url} は任意の文字列または \code{null} である．
+
+{\small
+\begin{tabularx}{\linewidth}{@{}rlllY@{}}
+\toprule ID & 名前 & 所属期・グループ & デビュー日 & 主な配信内容 \\ \midrule
+1 & ときのそら & 0期生 & 2017-09-07 & 歌・配信\\
+2 & さくらみこ & 0期生 & 2018-08-01 & ゲーム配信・歌\\
+3 & 星街すいせい & 0期生 & 2018-03-22 & 歌・音楽\\
+4 & 兎田ぺこら & 3期生 & 2019-07-17 & ゲーム配信\\
+5 & がうる・ぐら & holoMyth & 2020-09-13 & ゲーム配信・歌\\
+\bottomrule
+\end{tabularx}}
+{\small ID 1〜4の初期URLは \code{https://www.youtube.com/channel/} に次の識別子を続ける．ID 5の初期URLは \code{null} である．\par
+\begin{tabular}{@{}rl@{\qquad}rl@{}}
+1 & \code{UCp6993wxpyDPHUpavwDFqgg} & 2 & \code{UC-hM6YJuNYVAmUWxeIr9FeA}\\
+3 & \code{UC5CwaMl1eIgY8h02uZw7u8A} & 4 & \code{UC1DCedRgGHBdm81E1llLhOQ}
+\end{tabular}\par}
+
+\subhead{画面構成とページ遷移図}
+\flow{ホロライブ}
+
+\subhead{登録・変更・削除とID}
+追加・変更では名前と所属期・グループに加え，主な配信内容も必須とする．いずれかが空欄なら400になる．初期行の添字に1を足してID 1〜5を付け，最初の追加には6を使う．例えばID 5を削除する場合，画面では確認後に \code{POST /hololive/5/delete} で一覧へ戻り，APIでは \code{DELETE /api/hololive/5} が204を返す．後続のIDは詰めない．全操作のURLと応答は\pageref{routes}頁，検証とエラー処理は\pageref{logic}頁に示す．
+
+\systemhead{3}{にじさんじ}{niji}
+にじさんじのライバーを所属ユニット・区分と主な配信内容で管理する．一覧は \path{/nijisanji}，APIの集合は \path{/api/nijisanji} である．一覧の行を選ぶと，選択したライバーの所属，チャンネルなどが表示される．
+
+\subhead{データ構造と初期データ}
+\code{systems.nijisanji.initial} の各行は名前，所属，日付，配信内容，URLの順の配列である．起動時に数値の \code{id} を付けてオブジェクトに変換する．\code{name}，\code{unit}，\code{main_content} は必須の文字列，\code{debut_date} と \code{channel_url} は任意の文字列または \code{null} である．全員の初期デビュー日は \code{null} であり，詳細画面では「未設定」と表示する．
+
+{\small
+\begin{tabularx}{\linewidth}{@{}rllY@{}}
+\toprule ID & 名前 & 所属ユニット・区分 & 主な配信内容 \\ \midrule
+1 & 月ノ美兎 & 1期生 & 雑談・ゲーム配信\\
+2 & 樋口楓 & 1期生 & 歌・ゲーム配信\\
+3 & 葛葉 & にじさんじゲーマーズ & ゲーム配信\\
+4 & 叶 & にじさんじゲーマーズ & ゲーム配信・雑談\\
+5 & 壱百満天原サロメ & にじさんじ & 雑談・ゲーム配信\\
+\bottomrule
+\end{tabularx}}
+{\small 各IDの初期URLは \code{https://www.youtube.com/} に次の値を続ける．\par
+\begin{tabular}{@{}rl@{\qquad}rl@{}}
+1 & \code{@TsukinoMito} & 2 & \code{@HiguchiKaede}\\
+3 & \code{@Kuzuha} & 4 & \code{@Kanae}\\
+5 & \multicolumn{3}{l}{\code{channel/UCgIfLpQvelloDi8I0Ycbwpg}}
+\end{tabular}\par}
+
+\subhead{画面構成とページ遷移図}
+\flow{にじさんじ}
+
+\subhead{登録・変更・削除とID}
+所属欄には \code{unit} を使う．登録・変更では名前，所属ユニット・区分，主な配信内容のいずれかが空欄なら400になる．初期IDは行の添字に1を足した1〜5である．例えば起動後最初の \code{POST /api/nijisanji} が成功すると，ID 6のレコードと \path{/api/nijisanji/6} を指す \code{Location} を返す．他システムのIDは進まない．全操作のURLと応答は\pageref{routes}頁，削除後のIDとエラー処理は\pageref{logic}頁に示す．
+
+\end{document}
